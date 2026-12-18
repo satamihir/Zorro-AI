@@ -44,7 +44,8 @@ This app uses email auth only — no Google/SSO.
 
 1. Dashboard → **Authentication** → **Providers**.
 2. Leave **Email** enabled.
-3. For local dev, you may want **Authentication** → **Email** → disable "Confirm email" so sign-up works without inbox access (re-enable for production).
+3. Disable public sign-ups (**Authentication** → **Sign In / Providers** → turn off "Allow new users to sign up"). The app has no sign-up page; accounts are created by an admin.
+4. To create a user: **Authentication** → **Users** → **Add user** → **Create new user**, enter email + password, and tick **Auto Confirm User** so no confirmation email is needed.
 
 ## 5. Database schema management
 

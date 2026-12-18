@@ -14,10 +14,10 @@ The app refuses to start if a required variable in `.env` is missing.
 ## Run
 
 ```sh
-uv run python -m app.main
+uv run uvicorn app.main:app --reload
 ```
 
-Serves on http://127.0.0.1:8000 with auto-reload. Check it with `curl localhost:8000/health`; interactive API docs are at http://127.0.0.1:8000/docs.
+Serves on http://127.0.0.1:8000 and restarts when you save a file. Add flags as needed, e.g. `--port 8001`. In production, drop `--reload` and bind to all interfaces: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Check it with `curl localhost:8000/health`; interactive API docs are at http://127.0.0.1:8000/docs.
 
 If you get `Address already in use`, another copy is running:
 
