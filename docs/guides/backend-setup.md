@@ -52,6 +52,33 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
+## Chat request flow
+
+![Backend chat request flow](../diagrams/backend-chat-flow.svg)
+
+The token is checked once, at the top. After that every chat query runs with the user's own token, so RLS keeps each user to their own threads. The service-role key is used only to insert the `users` row, because `users` has no insert policy.
+
+Endpoints (all require sign-in):
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/threads` | The user's threads, most recently active first |
+| `POST` | `/threads` | Creates a thread titled "New chat" |
+| `GET` | `/threads/{id}/messages` | Message history in the AI SDK's message shape |
+| `POST` | `/chat/stream` | Streams the reply, then saves both messages |
+
+`POST /chat/stream`, step by step:
+
+1. The browser posts `{ id: threadId, messages: [...] }` with the Supabase bearer token.
+2. `get_current_user` checks the token with Supabase Auth → `401` if missing, invalid or expired.
+3. `ensure_user` inserts the `users` row if it doesn't exist yet.
+4. The thread is loaded with the user's token → not found or someone else's → `404 Thread not found`.
+5. Take the last user message; if the title is still "New chat", set it to the first ~60 characters. History comes from the database, not the browser.
+6. Stream the reply: `start` → `text-start` → `text-delta` × n → `text-end` → `finish` → `[DONE]`.
+7. After the stream ends, save the user and assistant messages with the next sequence numbers and bump the thread's `updated_at`.
+
+If the user presses Stop (or closes the tab), the server cancels the stream and the words already sent are saved, so a reload shows what was on screen; if no words were sent, only the question is saved. The save runs in a shielded `anyio.CancelScope`, because otherwise the cancellation would abort it halfway. If saving fails, the stream ends with an `error` event instead of `finish`, so the client never shows a reply that vanishes on reload. If the user message's id is already stored (a regenerate), the old reply is replaced instead of saving the question twice. That only works when the client's message ids are UUIDs, so the frontend sets `generateId: () => crypto.randomUUID()` on `useChat`.
+
 ## Imports (`from app...`)
 
 `backend/app` is installed as an editable package by `uv sync`, so `from app...` imports work from uvicorn, direct Python execution, tests, and Jupyter kernels that use the backend venv.

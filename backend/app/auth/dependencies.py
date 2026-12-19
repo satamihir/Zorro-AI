@@ -7,11 +7,13 @@ from dataclasses import dataclass
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from supabase import acreate_client
+from supabase import AsyncClient, acreate_client
 from supabase.lib.client_options import AsyncClientOptions
 from supabase_auth.errors import AuthApiError
 
 from app.config import settings
+from app.database.supabase import create_user_client
+from app.database.users import ensure_user
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -67,3 +69,18 @@ async def get_current_user(
         id=uuid.UUID(str(response.user.id)),
         email=response.user.email,
     )
+
+
+async def get_registered_user(
+    user: CurrentUser = Depends(get_current_user),
+) -> CurrentUser:
+    """The current user, with their `users` row created if this is their first request."""
+    await ensure_user(user.id, user.email)
+    return user
+
+
+async def get_user_client(
+    access_token: str = Depends(get_access_token),
+) -> AsyncClient:
+    """Supabase client acting as the caller, so RLS applies to every query."""
+    return await create_user_client(access_token)
