@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { PublicRoute } from '@/components/PublicRoute'
-import { Home } from '@/pages/Home'
+import { ChatIndex } from '@/pages/chat/ChatIndex'
+import { ChatLayout } from '@/pages/chat/ChatLayout'
+import { ChatThread } from '@/pages/chat/ChatThread'
 import { Login } from '@/pages/Login'
 
 function App() {
@@ -18,14 +20,17 @@ function App() {
           }
         />
         <Route
-          path="/"
+          path="/chat"
           element={
             <ProtectedRoute>
-              <Home />
+              <ChatLayout />
             </ProtectedRoute>
           }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        >
+          <Route index element={<ChatIndex />} />
+          <Route path=":threadId" element={<ChatThread />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/chat" replace />} />
       </Routes>
     </BrowserRouter>
   )

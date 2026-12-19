@@ -83,19 +83,34 @@ Goal: end-to-end chat UI streaming from FastAPI, no real retrieval yet.
 
 **Backend**
 
-- [ ] `app/database/users.py` — create the `users` row for an authenticated user on first request (sign-in only creates the `auth.users` row)
-- [ ] Chat thread CRUD: list threads, create thread, load message history
-- [ ] `POST /chat/stream` — accepts AI SDK message format, streams a stubbed assistant reply
-- [ ] Persist user + assistant messages to `chat_messages` after stream completes
-- [ ] `403` when user accesses another user's thread
+![Backend chat request flow](diagrams/backend-chat-flow.svg)
+
+Endpoints and the `POST /chat/stream` steps: [backend-setup → Chat request flow](guides/backend-setup.md#chat-request-flow).
+
+- [x] `app/database/users.py` — create the `users` row for an authenticated user on first request (sign-in only creates the `auth.users` row)
+- [x] Chat thread CRUD: list threads, create thread, load message history
+- [x] `POST /chat/stream` — accepts AI SDK message format, streams a stubbed assistant reply
+- [x] Persist user + assistant messages to `chat_messages` after stream completes
+- [x] Auto-title a thread from its first user message (first ~60 chars)
+- [x] `404` when user accesses another user's thread (RLS hides it; don't reveal it exists)
+- [x] Stopped reply (Stop button / closed tab) saved with the text streamed so far; nothing streamed → only the question is saved
+- [x] Unit tests: stream event order, save-failure error event, stopped-stream save, message helpers (`tests/chat/`)
+- [ ] Verify against Supabase: two users, create/list/stream/reload, user B gets `404` on user A's thread
 
 **Frontend**
 
-- [ ] React Router: chat list and chat thread routes (login route done in Phase 2)
-- [ ] AI SDK chat primitives pointed at `POST /chat/stream` with Supabase bearer token
-- [ ] Thread sidebar (past conversations)
-- [ ] Basic message list + input + streaming indicator
-- [ ] Verify: create thread, send message, see streamed stub response, reload and see history
+![Frontend chat flow](diagrams/frontend-chat-flow.svg)
+
+Routes, the open/new/send steps and the file list: [frontend-setup → Chat flow](guides/frontend-setup.md#chat-flow).
+
+- [x] React Router: chat list and chat thread routes (login route done in Phase 2)
+- [x] AI SDK chat primitives pointed at `POST /chat/stream` with Supabase bearer token
+- [x] Thread sidebar (past conversations), app name, collapse to icon rail, sign out (no email shown)
+- [x] Basic message list + input + streaming indicator
+- [x] Error banner with Retry; UUID message ids so a retry replaces the stored reply
+- [x] `pnpm tsc --noEmit`, `pnpm lint`, `pnpm build` pass
+- [ ] Verify in the browser: create thread, send message, see streamed stub response, reload and see history
+- [ ] Verify in the browser: title updates in the sidebar, switch threads, Stop mid-reply, Retry, collapse/expand sidebar, sign out
 
 ---
 

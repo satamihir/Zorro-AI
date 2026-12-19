@@ -42,3 +42,32 @@ pnpm dev
 pnpm tsc --noEmit
 pnpm lint
 ```
+
+## Chat flow
+
+![Frontend chat flow](../diagrams/frontend-chat-flow.svg)
+
+The thread id in the URL is the source of truth, so reload, back button and shared links behave the same. `ChatPanel` is the only place the AI SDK's `useChat` runs; thread list and history go through the existing `api` client.
+
+Open or reload a thread:
+
+1. URL is `/chat/:threadId` → `ChatThread` reads the id.
+2. `GET /threads/{id}/messages` (skeleton while loading; `404` → "Thread not found").
+3. Render `<ChatPanel key={threadId}>` with the stored messages as `useChat`'s starting messages. A new key on thread switch remounts the panel, so nothing stale carries over.
+
+Start a new chat:
+
+1. Click New chat (sidebar or `/chat` empty state) → `POST /threads`.
+2. `refreshThreads()` so it shows in the sidebar, then `navigate('/chat/:id')`.
+
+Send a message:
+
+1. `ChatInput` calls `sendMessage({ text })` → status `submitted`: input disabled, "Thinking…" and Stop shown.
+2. `chatTransport` fetches the Supabase token and posts `{ id: threadId, messages }` to `POST /chat/stream`.
+3. Text deltas arrive → status `streaming`; the reply grows in `MessageList`, which auto-scrolls.
+4. `finish` → status `ready`; `onFinish` calls `refreshThreads()` so the sidebar picks up the new title and order.
+5. On failure → status `error`: inline banner with Retry (`regenerate()`). Stop calls `stop()`.
+
+`useChat` gets `generateId: () => crypto.randomUUID()`: the backend keeps UUID message ids, which lets a regenerate replace the stored reply instead of saving the question twice.
+
+Files: `lib/api.ts` (thread calls + types), `lib/chatTransport.ts`, `pages/chat/{ChatLayout,ChatIndex,ChatThread}.tsx`, `components/chat/{ThreadSidebar,ChatPanel,MessageList,MessageBubble,ChatInput,StreamingIndicator}.tsx`. `pages/Home.tsx` (the `/me` check) is deleted. New deps: `ai`, `@ai-sdk/react`; shadcn `textarea`, `scroll-area`, `skeleton`.

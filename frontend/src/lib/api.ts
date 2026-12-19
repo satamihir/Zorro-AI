@@ -1,3 +1,5 @@
+import type { UIMessage } from 'ai'
+
 import { request, type RequestOptions } from '@/lib/http'
 import { supabase } from '@/lib/supabase'
 
@@ -41,3 +43,17 @@ export const api = {
   delete: <T>(path: string, options?: Omit<RequestOptions, 'accessToken' | 'method' | 'body'>) =>
     withAuth<T>(path, { ...options, method: 'DELETE' }),
 }
+
+export type Thread = {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
+}
+
+export const listThreads = () => api.get<Thread[]>('/threads')
+
+export const createThread = () => api.post<Thread>('/threads')
+
+export const getThreadMessages = (threadId: string) =>
+  api.get<UIMessage[]>(`/threads/${encodeURIComponent(threadId)}/messages`)

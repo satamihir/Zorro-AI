@@ -33,6 +33,20 @@ export class ApiError extends Error {
   }
 }
 
+/** A message fit to show the user for any error thrown by `request` / `api`. */
+export function describeError(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) {
+    return fallback
+  }
+  if (error.isNetworkError) {
+    return 'Could not reach the server. Check your connection and try again.'
+  }
+  if (error.status === 401) {
+    return 'Your session has expired. Sign in again.'
+  }
+  return error.message
+}
+
 function buildUrl(path: string): string {
   return path.startsWith('/') ? `${env.apiBaseUrl}${path}` : `${env.apiBaseUrl}/${path}`
 }

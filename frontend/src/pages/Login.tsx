@@ -31,7 +31,7 @@ export function Login() {
       return
     }
 
-    navigate('/', { replace: true })
+    navigate('/chat', { replace: true })
   }
 
   return (
