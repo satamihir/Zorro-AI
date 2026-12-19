@@ -1,0 +1,9 @@
+# pnpm settings for the frontend. pnpm reads these here, not from .npmrc.
+#
+# Block packages younger than 7 days (10080 minutes). Defends against
+# the typosquat / compromised-release window where a newly published
+# version of a popular package turns out to be malicious or yanked.
+# If a fresh package is genuinely required, override it for that one
+# install and justify it in the commit message:
+#   pnpm add <package> --config.minimumReleaseAge=0
+minimumReleaseAge: 10080

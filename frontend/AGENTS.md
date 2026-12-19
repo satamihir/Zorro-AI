@@ -14,9 +14,9 @@ This is the React SPA for Zorro AI Copilot. Read [../AGENTS.md](../AGENTS.md) fi
 
 **`pnpm` only.** Do not use `npm install` or `yarn add`. The lockfile is `pnpm-lock.yaml`. If you see `package-lock.json` or `yarn.lock` appear, that's a bug — delete it.
 
-**Minimum release age: 7 days.** Configured via `.npmrc` (`minimum-release-age=10080` minutes). pnpm will refuse to install any package version published less than 7 days ago. This defends against typosquat / compromised-release attacks where a malicious version of a popular package goes live and gets pulled within hours.
+**Minimum release age: 7 days.** Configured in `pnpm-workspace.yaml` (`minimumReleaseAge: 10080` minutes); pnpm does not read this setting from `.npmrc`. pnpm will refuse to install any package version published less than 7 days ago. This defends against typosquat / compromised-release attacks where a malicious version of a popular package goes live and gets pulled within hours.
 
-If a fresh package is genuinely required (e.g. urgent security fix in a dep we already use), override per-install and justify in the commit message — don't lower the global threshold.
+If a fresh package is genuinely required (e.g. urgent security fix in a dep we already use), override per-install with `pnpm add <package> --config.minimumReleaseAge=0` and justify in the commit message — don't lower the global threshold.
 
 ## Dependency policy
 
